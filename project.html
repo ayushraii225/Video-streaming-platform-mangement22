@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viva Preparation — Video Streaming Platform DBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-code: #0d1117;
+            --accent-blue: #4fc3f7;
+            --accent-purple: #b388ff;
+            --accent-orange: #ffab40;
+            --accent-green: #69f0ae;
+            --accent-red: #ff5252;
+            --accent-pink: #f48fb1;
+            --accent-cyan: #84ffff;
+            --text-primary: #e8eaf6;
+            --text-secondary: #9fa8da;
+            --text-muted: #7986cb;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: rgba(255, 255, 255, 0.04);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* ==================== ANIMATED BACKGROUND ==================== */
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(79, 195, 247, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(179, 136, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(255, 171, 64, 0.03) 0%, transparent 50%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(1deg); }
+            66% { transform: translate(-20px, 20px) rotate(-1deg); }
+        }
+
+        /* ==================== NAVIGATION ==================== */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(15, 15, 26, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            font-weight: 800;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-blue);
+            background: rgba(79, 195, 247, 0.1);
+        }
+
+        /* ==================== HERO ==================== */
+        .hero {
+            padding: 120px 24px 60px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: rgba(79, 195, 247, 0.1);
+            color: var(--accent-blue);
+            border: 1px solid rgba(79, 195, 247, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-blue) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* ==================== MAIN CONTAINER ==================== */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ==================== SECTION ==================== */
+        .section {
+            margin-bottom: 48px;
+            animation: fadeUp 0.5s ease-out both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .section-icon.blue { background: rgba(79, 195, 247, 0.15); }
+        .section-icon.purple { background: rgba(179, 136, 255, 0.15); }
+        .section-icon.orange { background: rgba(255, 171, 64, 0.15); }
+        .section-icon.green { background: rgba(105, 240, 174, 0.15); }
+        .section-icon.red { background: rgba(255, 82, 82, 0.15); }
+        .section-icon.pink { background: rgba(244, 143, 177, 0.15); }
+        .section-icon.cyan { background: rgba(132, 255, 255, 0.15); }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* ==================== CARD ==================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(79, 195, 247, 0.2);
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .card:hover::before { opacity: 1; }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-bottom: 8px;
+        }
+
+        .card li { margin-bottom: 6px; }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* ==================== HIGHLIGHT TAGS ==================== */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .tag-blue { background: rgba(79, 195, 247, 0.15); color: var(--accent-blue); }
+        .tag-purple { background: rgba(179, 136, 255, 0.15); color: var(--accent-purple); }
+        .tag-orange { background: rgba(255, 171, 64, 0.15); color: var(--accent-orange); }
+        .tag-green { background: rgba(105, 240, 174, 0.15); color: var(--accent-green); }
+        .tag-red { background: rgba(255, 82, 82, 0.15); color: var(--accent-red); }
+        .tag-pink { background: rgba(244, 143, 177, 0.15); color: var(--accent-pink); }
+
+        /* ==================== CODE BLOCK ==================== */
+        .code-box {
+            background: var(--bg-code);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 12px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: var(--accent-green);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .code-box .keyword { color: var(--accent-purple); font-weight: 600; }
+        .code-box .func { color: var(--accent-orange); }
+        .code-box .string { color: var(--accent-green); }
+        .code-box .comment { color: var(--text-muted); font-style: italic; }
+
+        .code-label {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* ==================== Q&A BLOCK ==================== */
+        .qa {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .qa:hover {
+            border-color: rgba(255, 171, 64, 0.25);
+        }
+
+        .qa-question {
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--accent-orange);
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .qa-question:hover {
+            background: rgba(255, 171, 64, 0.05);
+        }
+
+        .qa-question .q-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: rgba(255, 171, 64, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .qa-question .arrow {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .qa.open .qa-question .arrow {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+
+        .qa.open .qa-answer {
+            max-height: 2000px;
+            padding: 0 20px 16px 54px;
+        }
+
+        .qa-answer p, .qa-answer li {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .qa-answer ul {
+            padding-left: 18px;
+        }
+
+        /* ==================== TABLE ==================== */
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .styled-table thead th {
+            background: rgba(79, 195, 247, 0.12);
+            color: var(--accent-blue);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .styled-table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .styled-table tbody tr:hover {
+            background: rgba(79, 195, 247, 0.04);
+        }
+
+        .styled-table code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: rgba(105, 240, 174, 0.1);
+            color: var(--accent-green);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* ==================== ACCORDION FOR TABLES ==================== */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .table-card-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .table-card-header:hover {
+            background: rgba(79, 195, 247, 0.04);
+        }
+
+        .table-badge {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .table-card-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            flex-grow: 1;
+        }
+
+        .table-card-header .arrow {
+            transition: transform 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        .table-card.open .table-card-header .arrow {
+            transform: rotate(180deg);
+        }
+
+        .table-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .table-card.open .table-card-body {
+            max-height: 3000px;
+        }
+
+        .table-card-body-inner {
+            padding: 0 20px 20px;
+        }
+
+        .column-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .column-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .column-item .col-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        .column-item .col-type {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .column-item .col-constraint {
+            margin-left: auto;
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        /* ==================== TIP BOX ==================== */
+        .tip-box {
+            background: rgba(105, 240, 174, 0.06);
+            border: 1px solid rgba(105, 240, 174, 0.15);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .tip-box strong {
+            color: var(--accent-green);
+        }
+
+        .warn-box {
+            background: rgba(255, 171, 64, 0.06);
+            border: 1px solid rgba(255, 171, 64, 0.15);
+            border-left: 3px solid var(--accent-orange);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .warn-box strong {
+            color: var(--accent-orange);
+        }
+
+        /* ==================== BACK TO TOP ==================== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 99;
+            box-shadow: 0 4px 20px rgba(79, 195, 247, 0.3);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(79, 195, 247, 0.4);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero { padding: 100px 20px 40px; }
+            .card { padding: 18px; }
+            .column-list { grid-template-columns: 1fr; }
+        }
+
+        /* ==================== PRINT ==================== */
+        @media print {
+            .bg-glow, .nav, .back-to-top { display: none; }
+            body { background: #fff; color: #000; }
+            .card, .qa, .table-card { background: #f9f9f9; border: 1px solid #ddd; box-shadow: none; }
+            .qa-answer { max-height: none !important; padding: 0 20px 16px 54px !important; }
+            .table-card-body { max-height: none !important; }
+            .section-title, .card-title { color: #1a1a2e; }
+            .code-box { background: #f5f5f5; color: #333; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-glow"></div>
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="nav-brand">📚 DBMS Viva Guide</div>
+            <div class="nav-links">
+                <a href="#overview">Overview</a>
+                <a href="#concepts">DBMS Concepts</a>
+                <a href="#tables">Tables</a>
+                <a href="#sql-keywords">SQL Keywords</a>
+                <a href="#queries">Queries</a>
+                <a href="#normalization">Normalization</a>
+                <a href="#er-diagram">ER Diagram</a>
+                <a href="#viva-qa">Viva Q&A</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO ==================== -->
+    <div class="hero">
+        <div class="hero-badge">🎓 Viva Preparation Guide</div>
+        <h1>Video Streaming Platform<br>DBMS Project</h1>
+        <p>Everything you need to know for your viva — every concept, table, query, and keyword explained in simple language.</p>
+    </div>
+
+    <div class="container">
+
+        <!-- ==================== SECTION 1: PROJECT OVERVIEW ==================== -->
+        <div class="section" id="overview">
+            <div class="section-header">
+                <div class="section-icon blue">🎬</div>
+                <h2 class="section-title">1. Project Overview</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">What is this project about?</div>
+                <p>This project is a <strong>relational database</strong> designed for a <strong>Video Streaming Platform</strong> (like Netflix / YouTube). It manages:</p>
+                <ul>
+                    <li><strong>Users</strong> — people who register and use the platform</li>
+                    <li><strong>Subscription Plans</strong> — Free, Basic, Standard, Premium</li>
+                    <li><strong>Videos</strong> — movies and shows with metadata (title, duration, rating, language)</li>
+                    <li><strong>Directors & Actors</strong> — who made and acted in the videos</li>
+                    <li><strong>Genres</strong> — categories like Action, Comedy, Drama, Thriller</li>
+                    <li><strong>Watch History</strong> — what each user watched and for how long</li>
+                    <li><strong>Reviews & Ratings</strong> — user feedback on videos (1-5 stars)</li>
+                    <li><strong>Watchlist</strong> — videos a user has bookmarked to watch later</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Key Numbers to Remember</div>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Item</th><th>Count</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Total Tables</td><td><strong>12</strong></td></tr>
+                        <tr><td>Entity Tables (main objects)</td><td>7 — USER, SUBSCRIPTION_PLAN, VIDEO, DIRECTOR, ACTOR, GENRE, REVIEW</td></tr>
+                        <tr><td>Junction/Bridge Tables (M:N relationships)</td><td>3 — VIDEO_GENRE, VIDEO_CAST, WATCHLIST</td></tr>
+                        <tr><td>Association Tables</td><td>2 — USER_SUBSCRIPTION, WATCH_HISTORY</td></tr>
+                        <tr><td>SQL Queries Demonstrated</td><td><strong>12</strong></td></tr>
+                        <tr><td>Normalization Level</td><td><strong>3NF (Third Normal Form)</strong></td></tr>
+                        <tr><td>RDBMS Used</td><td><strong>MySQL</strong></td></tr>
+                        <tr><td>Tool Used</td><td><strong>MySQL Workbench</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 2: CORE DBMS CONCEPTS ==================== -->
+        <div class="section" id="concepts">
+            <div class="section-header">
+                <div class="section-icon purple">🧠</div>
+                <h2 class="section-title">2. Core DBMS Concepts Used</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📗 What is a DBMS?</div>
+                <p><strong>Database Management System</strong> — A software system that allows us to create, store, retrieve, update, and manage data in databases. Examples: MySQL, PostgreSQL, Oracle, SQL Server.</p>
+                <div class="tip-box"><strong>Viva Tip:</strong> "DBMS provides an efficient, secure, and organized way to handle large volumes of data using a query language (SQL)."</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📗 What is an RDBMS?</div>
+                <p><strong>Relational Database Management System</strong> — A DBMS that stores data in the form of <strong>tables (relations)</strong>. Each table has <strong>rows (tuples/records)</strong> and <strong>columns (attributes/fields)</strong>. Tables can be related to each other using <strong>keys</strong>.</p>
+                <p>We used <strong>MySQL</strong> which is an open-source RDBMS maintained by Oracle Corporation.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📗 What is SQL?</div>
+                <p><strong>Structured Query Language</strong> — The standard language for interacting with relational databases. SQL has sublanguages:</p>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Sublanguage</th><th>Full Form</th><th>Commands</th><th>Used In Our Project</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-blue">DDL</span></td>
+                            <td>Data Definition Language</td>
+                            <td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code></td>
+                            <td>CREATE DATABASE, CREATE TABLE</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-green">DML</span></td>
+                            <td>Data Manipulation Language</td>
+                            <td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
+                            <td>INSERT INTO (sample data insertion)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-orange">DQL</span></td>
+                            <td>Data Query Language</td>
+                            <td><code>SELECT</code></td>
+                            <td>All 12 queries (Q1–Q12)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-purple">DCL</span></td>
+                            <td>Data Control Language</td>
+                            <td><code>GRANT</code>, <code>REVOKE</code></td>
+                            <td>Not used directly</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-red">TCL</span></td>
+                            <td>Transaction Control Language</td>
+                            <td><code>COMMIT</code>, <code>ROLLBACK</code>, <code>SAVEPOINT</code></td>
+                            <td>Not used directly</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🔑 Keys in DBMS</div>
+
+                <p><strong>1. Primary Key (PK)</strong></p>
+                <ul>
+                    <li>Uniquely identifies each row in a table</li>
+                    <li>Cannot be NULL, must be unique</li>
+                    <li>Every table must have one</li>
+                    <li>Example: <code>user_id</code> in USER table, <code>video_id</code> in VIDEO table</li>
+                </ul>
+
+                <p><strong>2. Foreign Key (FK)</strong></p>
+                <ul>
+                    <li>A column in one table that references the Primary Key of another table</li>
+                    <li>Creates a link/relationship between two tables</li>
+                    <li>Ensures <strong>referential integrity</strong> — you can't insert a value that doesn't exist in the parent table</li>
+                    <li>Example: <code>director_id</code> in VIDEO table references <code>director_id</code> in DIRECTOR table</li>
+                </ul>
+
+                <p><strong>3. Composite Key</strong></p>
+                <ul>
+                    <li>A primary key made up of <strong>two or more columns combined</strong></li>
+                    <li>Used in junction/bridge tables where no single column is unique enough</li>
+                    <li>Example: In VIDEO_GENRE, <code>(video_id, genre_id)</code> together form the PK — one video can have genre "Action" only once</li>
+                </ul>
+
+                <p><strong>4. Candidate Key</strong></p>
+                <ul>
+                    <li>Any column (or set of columns) that <em>could</em> be the primary key</li>
+                    <li>Example: In USER table, both <code>user_id</code> and <code>email</code> are unique — both are candidate keys. We chose <code>user_id</code> as PK.</li>
+                </ul>
+
+                <div class="tip-box"><strong>Viva Tip:</strong> "A composite key is necessary in junction tables because neither column alone can uniquely identify a row. For example, in VIDEO_GENRE, a video can belong to many genres and a genre can have many videos — only the combination is unique."</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🔗 Relationships (Cardinalities)</div>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Type</th><th>Meaning</th><th>Example in Our Project</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-blue">1:M</span> (One-to-Many)</td>
+                            <td>One record in Table A relates to many records in Table B</td>
+                            <td>One DIRECTOR → Many VIDEOS<br>One USER → Many REVIEWS<br>One SUBSCRIPTION_PLAN → Many USER_SUBSCRIPTIONS</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-purple">M:N</span> (Many-to-Many)</td>
+                            <td>Many in A relate to Many in B; needs a junction table</td>
+                            <td>VIDEO ↔ GENRE (via VIDEO_GENRE)<br>VIDEO ↔ ACTOR (via VIDEO_CAST)<br>USER ↔ VIDEO (via WATCHLIST)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="warn-box"><strong>Important:</strong> In RDBMS, M:N relationships cannot be directly represented. We break them into two 1:M relationships using a <strong>junction/bridge table</strong>.</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⚙️ Constraints Used</div>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Constraint</th><th>What It Does</th><th>Where Used</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>PRIMARY KEY</code></td>
+                            <td>Uniquely identifies each row; NOT NULL + UNIQUE</td>
+                            <td>Every table</td>
+                        </tr>
+                        <tr>
+                            <td><code>FOREIGN KEY</code></td>
+                            <td>References a PK in another table; maintains referential integrity</td>
+                            <td>USER_SUBSCRIPTION, VIDEO, VIDEO_GENRE, VIDEO_CAST, WATCH_HISTORY, REVIEW, WATCHLIST</td>
+                        </tr>
+                        <tr>
+                            <td><code>NOT NULL</code></td>
+                            <td>Column cannot have empty (NULL) values</td>
+                            <td>name, email, password in USER; title in VIDEO; etc.</td>
+                        </tr>
+                        <tr>
+                            <td><code>UNIQUE</code></td>
+                            <td>No two rows can have the same value in this column</td>
+                            <td>email in USER; genre_name in GENRE</td>
+                        </tr>
+                        <tr>
+                            <td><code>DEFAULT</code></td>
+                            <td>Sets an automatic value if none is specified</td>
+                            <td>join_date DEFAULT CURRENT_DATE; account_type DEFAULT 'Free'; views DEFAULT 0</td>
+                        </tr>
+                        <tr>
+                            <td><code>CHECK</code></td>
+                            <td>Validates values against a condition</td>
+                            <td>REVIEW.rating CHECK (rating BETWEEN 1 AND 5)</td>
+                        </tr>
+                        <tr>
+                            <td><code>AUTO_INCREMENT</code></td>
+                            <td>Automatically generates a unique integer for each new row</td>
+                            <td>All PK columns like user_id, video_id, etc.</td>
+                        </tr>
+                        <tr>
+                            <td><code>ON DELETE CASCADE</code></td>
+                            <td>When a parent row is deleted, all related child rows are automatically deleted too</td>
+                            <td>All FK constraints</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 3: ALL 12 TABLES EXPLAINED ==================== -->
+        <div class="section" id="tables">
+            <div class="section-header">
+                <div class="section-icon green">🗃️</div>
+                <h2 class="section-title">3. All 12 Tables — Explained</h2>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">Click on any table to expand and see all its columns, data types, and constraints.</p>
+
+            <!-- TABLE 1: USER -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">1</span>
+                    <h4>USER</h4>
+                    <span class="tag tag-green">Entity</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Stores all registered users of the platform. Each user has a unique ID, email, and can be Free/Basic/Premium.</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">user_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">name</span><span class="col-type">VARCHAR(100)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">email</span><span class="col-type">VARCHAR(100)</span><span class="col-constraint tag tag-purple">NOT NULL, UNIQUE</span></div>
+                            <div class="column-item"><span class="col-name">password</span><span class="col-type">VARCHAR(255)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">dob</span><span class="col-type">DATE</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">phone</span><span class="col-type">VARCHAR(15)</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">join_date</span><span class="col-type">DATE</span><span class="col-constraint tag tag-orange">DEFAULT CURRENT_DATE</span></div>
+                            <div class="column-item"><span class="col-name">account_type</span><span class="col-type">VARCHAR(20)</span><span class="col-constraint tag tag-orange">DEFAULT 'Free'</span></div>
+                        </div>
+                        <div class="tip-box"><strong>Why VARCHAR(255) for password?</strong> In real systems, passwords are stored as hashed strings (e.g., bcrypt produces ~60 chars). We use 255 to allow for different hash algorithms.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 2: SUBSCRIPTION_PLAN -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">2</span>
+                    <h4>SUBSCRIPTION_PLAN</h4>
+                    <span class="tag tag-green">Entity</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Defines the available subscription plans — Free, Basic, Standard, Premium — with price, quality, and screen limits.</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">plan_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">plan_name</span><span class="col-type">VARCHAR(50)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">price</span><span class="col-type">DECIMAL(8,2)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">max_screens</span><span class="col-type">INT</span><span class="col-constraint tag tag-orange">DEFAULT 1</span></div>
+                            <div class="column-item"><span class="col-name">quality</span><span class="col-type">VARCHAR(20)</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">duration_months</span><span class="col-type">INT</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                        </div>
+                        <div class="tip-box"><strong>Why DECIMAL(8,2)?</strong> DECIMAL is used for exact numeric values (money). (8,2) means up to 8 digits total, 2 after decimal — so max ₹999999.99. Using FLOAT would cause rounding errors.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 3: USER_SUBSCRIPTION -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">3</span>
+                    <h4>USER_SUBSCRIPTION</h4>
+                    <span class="tag tag-purple">Association</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Links users to their subscriptions. A user can have multiple subscriptions over time (history). This is the bridge between USER and SUBSCRIPTION_PLAN.</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">subscription_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">user_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → USER</span></div>
+                            <div class="column-item"><span class="col-name">plan_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → SUBSCRIPTION_PLAN</span></div>
+                            <div class="column-item"><span class="col-name">start_date</span><span class="col-type">DATE</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">end_date</span><span class="col-type">DATE</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">status</span><span class="col-type">VARCHAR(20)</span><span class="col-constraint tag tag-orange">DEFAULT 'Active'</span></div>
+                        </div>
+                        <div class="tip-box"><strong>Why separate table?</strong> If we stored plan details directly in USER, we'd duplicate plan info for every user. This table follows <strong>3NF</strong> — no transitive dependencies.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 4: DIRECTOR -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">4</span>
+                    <h4>DIRECTOR</h4>
+                    <span class="tag tag-green">Entity</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Stores director information. Each video has one director (1:M — one director can direct many videos).</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">director_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">name</span><span class="col-type">VARCHAR(100)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">nationality</span><span class="col-type">VARCHAR(50)</span><span class="col-constraint tag tag-green">optional</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 5: VIDEO -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">5</span>
+                    <h4>VIDEO</h4>
+                    <span class="tag tag-green">Entity (Central)</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">The central table — stores all video content. Has a FK to DIRECTOR and is referenced by many other tables.</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">video_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">title</span><span class="col-type">VARCHAR(200)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">description</span><span class="col-type">TEXT</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">duration_sec</span><span class="col-type">INT</span><span class="col-constraint tag tag-green">in seconds</span></div>
+                            <div class="column-item"><span class="col-name">upload_date</span><span class="col-type">DATE</span><span class="col-constraint tag tag-orange">DEFAULT CURRENT_DATE</span></div>
+                            <div class="column-item"><span class="col-name">language</span><span class="col-type">VARCHAR(30)</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">rating</span><span class="col-type">DECIMAL(3,1)</span><span class="col-constraint tag tag-orange">DEFAULT 0.0</span></div>
+                            <div class="column-item"><span class="col-name">views</span><span class="col-type">INT</span><span class="col-constraint tag tag-orange">DEFAULT 0</span></div>
+                            <div class="column-item"><span class="col-name">director_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → DIRECTOR</span></div>
+                        </div>
+                        <div class="warn-box"><strong>ON DELETE SET NULL:</strong> If a director is deleted, the video's director_id becomes NULL instead of deleting the video. This is different from CASCADE used elsewhere.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 6: GENRE -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">6</span>
+                    <h4>GENRE</h4>
+                    <span class="tag tag-green">Entity</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Lists all genres. Since a video can have many genres and a genre has many videos → M:N relationship (resolved via VIDEO_GENRE).</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">genre_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">genre_name</span><span class="col-type">VARCHAR(50)</span><span class="col-constraint tag tag-purple">NOT NULL, UNIQUE</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 7: VIDEO_GENRE -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">7</span>
+                    <h4>VIDEO_GENRE</h4>
+                    <span class="tag tag-pink">Junction Table</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Resolves the M:N relationship between VIDEO and GENRE. One row = "this video belongs to this genre".</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">video_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → VIDEO, part of Composite PK</span></div>
+                            <div class="column-item"><span class="col-name">genre_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → GENRE, part of Composite PK</span></div>
+                        </div>
+                        <div class="tip-box"><strong>Composite PK = (video_id, genre_id).</strong> This means for video #1, genre #2 can appear only once — prevents duplicates.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 8: ACTOR -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">8</span>
+                    <h4>ACTOR</h4>
+                    <span class="tag tag-green">Entity</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Stores actor details. One actor can act in many videos and one video can have many actors → M:N (resolved via VIDEO_CAST).</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">actor_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">name</span><span class="col-type">VARCHAR(100)</span><span class="col-constraint tag tag-red">NOT NULL</span></div>
+                            <div class="column-item"><span class="col-name">nationality</span><span class="col-type">VARCHAR(50)</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">dob</span><span class="col-type">DATE</span><span class="col-constraint tag tag-green">optional</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 9: VIDEO_CAST -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">9</span>
+                    <h4>VIDEO_CAST</h4>
+                    <span class="tag tag-pink">Junction Table</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Resolves VIDEO ↔ ACTOR M:N relationship. Also stores the <strong>role_name</strong> (character name played by the actor).</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">video_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → VIDEO, part of Composite PK</span></div>
+                            <div class="column-item"><span class="col-name">actor_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → ACTOR, part of Composite PK</span></div>
+                            <div class="column-item"><span class="col-name">role_name</span><span class="col-type">VARCHAR(100)</span><span class="col-constraint tag tag-green">optional</span></div>
+                        </div>
+                        <div class="tip-box"><strong>Extra attribute in junction table:</strong> role_name is an attribute of the <em>relationship</em> between video and actor (not of video or actor alone). This is a common pattern in ER modeling.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 10: WATCH_HISTORY -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">10</span>
+                    <h4>WATCH_HISTORY</h4>
+                    <span class="tag tag-purple">Association</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Logs every video watched by a user, with timestamp and duration. A user can watch the same video multiple times — hence <code>history_id</code> as PK (not a composite key).</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">history_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">user_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → USER</span></div>
+                            <div class="column-item"><span class="col-name">video_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → VIDEO</span></div>
+                            <div class="column-item"><span class="col-name">watch_date</span><span class="col-type">DATETIME</span><span class="col-constraint tag tag-orange">DEFAULT CURRENT_TIMESTAMP</span></div>
+                            <div class="column-item"><span class="col-name">watched_duration</span><span class="col-type">INT</span><span class="col-constraint tag tag-orange">DEFAULT 0 (seconds)</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 11: REVIEW -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">11</span>
+                    <h4>REVIEW</h4>
+                    <span class="tag tag-green">Entity</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Stores user reviews and star ratings (1–5) for videos. Uses CHECK constraint to validate rating values.</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">review_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-blue">PK, AUTO_INCREMENT</span></div>
+                            <div class="column-item"><span class="col-name">user_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → USER</span></div>
+                            <div class="column-item"><span class="col-name">video_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → VIDEO</span></div>
+                            <div class="column-item"><span class="col-name">rating</span><span class="col-type">INT</span><span class="col-constraint tag tag-red">CHECK (1–5)</span></div>
+                            <div class="column-item"><span class="col-name">review_text</span><span class="col-type">TEXT</span><span class="col-constraint tag tag-green">optional</span></div>
+                            <div class="column-item"><span class="col-name">review_date</span><span class="col-type">DATE</span><span class="col-constraint tag tag-orange">DEFAULT CURRENT_DATE</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE 12: WATCHLIST -->
+            <div class="table-card" onclick="this.classList.toggle('open')">
+                <div class="table-card-header">
+                    <span class="table-badge tag-blue">12</span>
+                    <h4>WATCHLIST</h4>
+                    <span class="tag tag-pink">Junction Table</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-card-body-inner">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">Bookmarked/saved videos. A user can add a video to their watchlist only once → Composite PK (user_id, video_id).</p>
+                        <div class="column-list">
+                            <div class="column-item"><span class="col-name">user_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → USER, part of Composite PK</span></div>
+                            <div class="column-item"><span class="col-name">video_id</span><span class="col-type">INT</span><span class="col-constraint tag tag-purple">FK → VIDEO, part of Composite PK</span></div>
+                            <div class="column-item"><span class="col-name">added_date</span><span class="col-type">DATE</span><span class="col-constraint tag tag-orange">DEFAULT CURRENT_DATE</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 4: SQL KEYWORDS EXPLAINED ==================== -->
+        <div class="section" id="sql-keywords">
+            <div class="section-header">
+                <div class="section-icon orange">📝</div>
+                <h2 class="section-title">4. SQL Keywords & Clauses — Explained</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">CREATE DATABASE & USE</div>
+                <div class="code-box"><span class="keyword">CREATE DATABASE</span> video_streaming;
+<span class="keyword">USE</span> video_streaming;</div>
+                <p><code>CREATE DATABASE</code> — Creates a new database (a collection of tables).</p>
+                <p><code>USE</code> — Selects which database to work with for subsequent commands.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">CREATE TABLE</div>
+                <p>Defines a new table with column names, data types, and constraints.</p>
+                <div class="code-box"><span class="keyword">CREATE TABLE</span> USER (
+    user_id <span class="func">INT</span> <span class="keyword">PRIMARY KEY AUTO_INCREMENT</span>,
+    name <span class="func">VARCHAR(100)</span> <span class="keyword">NOT NULL</span>,
+    email <span class="func">VARCHAR(100)</span> <span class="keyword">NOT NULL UNIQUE</span>
+);</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">INSERT INTO</div>
+                <p>Adds new rows (records) into a table.</p>
+                <div class="code-box"><span class="keyword">INSERT INTO</span> USER (name, email, password) <span class="keyword">VALUES</span>
+(<span class="string">'Ayush Rai'</span>, <span class="string">'ayush@mail.com'</span>, <span class="string">'pass123'</span>);</div>
+                <p>Column names in parentheses tell MySQL which columns to fill. VALUES provides the actual data.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">SELECT ... FROM ... WHERE</div>
+                <p>The most basic query — retrieves data from a table.</p>
+                <div class="code-box"><span class="keyword">SELECT</span> user_id, name, email
+<span class="keyword">FROM</span> USER
+<span class="keyword">WHERE</span> account_type = <span class="string">'Premium'</span>;</div>
+                <ul>
+                    <li><code>SELECT</code> — Which columns to show</li>
+                    <li><code>FROM</code> — Which table to read from</li>
+                    <li><code>WHERE</code> — Filter condition (only rows matching this are returned)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-title">JOIN (INNER JOIN)</div>
+                <p>Combines rows from two tables based on a matching condition. <strong>INNER JOIN</strong> returns only matching rows (rows that exist in both tables).</p>
+                <div class="code-box"><span class="keyword">SELECT</span> V.title, D.name <span class="keyword">AS</span> director
+<span class="keyword">FROM</span> VIDEO V
+<span class="keyword">INNER JOIN</span> DIRECTOR D <span class="keyword">ON</span> V.director_id = D.director_id;</div>
+                <ul>
+                    <li><code>V</code> and <code>D</code> are <strong>aliases</strong> (short names) for the tables</li>
+                    <li><code>ON</code> specifies the join condition (how the tables match)</li>
+                    <li>Only videos that have a matching director will appear</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-title">LEFT JOIN</div>
+                <p>Returns <strong>all rows from the left table</strong>, and matching rows from the right table. If no match, NULL values appear for right table columns.</p>
+                <div class="code-box"><span class="keyword">SELECT</span> V.title, <span class="func">AVG</span>(R.rating) <span class="keyword">AS</span> avg_rating
+<span class="keyword">FROM</span> VIDEO V
+<span class="keyword">LEFT JOIN</span> REVIEW R <span class="keyword">ON</span> V.video_id = R.video_id
+<span class="keyword">GROUP BY</span> V.video_id, V.title;</div>
+                <p><strong>Why LEFT JOIN here?</strong> Some videos may not have any reviews yet. LEFT JOIN ensures those videos still appear in the result (with NULL avg_rating).</p>
+                <div class="tip-box"><strong>Viva Tip:</strong>
+                    • <strong>INNER JOIN</strong> = only matching rows from both tables
+                    • <strong>LEFT JOIN</strong> = ALL rows from left + matching from right
+                    • <strong>RIGHT JOIN</strong> = ALL rows from right + matching from left
+                    • <strong>FULL JOIN</strong> = ALL rows from both (MySQL doesn't support this directly)</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Multi-Table JOIN</div>
+                <p>You can chain multiple JOINs to connect 3+ tables.</p>
+                <div class="code-box"><span class="keyword">SELECT</span> U.name, SP.plan_name, SP.price, US.status
+<span class="keyword">FROM</span> USER U
+<span class="keyword">JOIN</span> USER_SUBSCRIPTION US <span class="keyword">ON</span> U.user_id = US.user_id
+<span class="keyword">JOIN</span> SUBSCRIPTION_PLAN SP <span class="keyword">ON</span> US.plan_id = SP.plan_id;</div>
+                <p>This joins 3 tables: USER → USER_SUBSCRIPTION → SUBSCRIPTION_PLAN to show which user has which plan.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Aggregate Functions</div>
+                <p>Functions that operate on a set of rows and return a single value:</p>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Function</th><th>What It Does</th><th>Example in Our Queries</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>COUNT(*)</code></td><td>Counts number of rows</td><td>Q6 — Count videos per genre</td></tr>
+                        <tr><td><code>AVG(column)</code></td><td>Calculates average value</td><td>Q7 — Average rating per video</td></tr>
+                        <tr><td><code>SUM(column)</code></td><td>Calculates total sum</td><td>Q8 — Total watch time per user</td></tr>
+                        <tr><td><code>MAX(column)</code></td><td>Finds maximum value</td><td>Q10 — Most viewed video</td></tr>
+                        <tr><td><code>MIN(column)</code></td><td>Finds minimum value</td><td>Not used directly</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-title">GROUP BY</div>
+                <p>Groups rows that have the same values in specified columns. Used with aggregate functions.</p>
+                <div class="code-box"><span class="keyword">SELECT</span> G.genre_name, <span class="func">COUNT</span>(*) <span class="keyword">AS</span> video_count
+<span class="keyword">FROM</span> GENRE G
+<span class="keyword">JOIN</span> VIDEO_GENRE VG <span class="keyword">ON</span> G.genre_id = VG.genre_id
+<span class="keyword">GROUP BY</span> G.genre_name;</div>
+                <p>This groups all videos by their genre and counts how many videos each genre has.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">HAVING</div>
+                <p>Like WHERE, but for <strong>groups</strong>. You can't use WHERE with aggregate functions — use HAVING instead.</p>
+                <div class="code-box"><span class="keyword">SELECT</span> G.genre_name, <span class="func">COUNT</span>(*) <span class="keyword">AS</span> cnt
+<span class="keyword">FROM</span> GENRE G
+<span class="keyword">JOIN</span> VIDEO_GENRE VG <span class="keyword">ON</span> G.genre_id = VG.genre_id
+<span class="keyword">GROUP BY</span> G.genre_name
+<span class="keyword">HAVING COUNT</span>(*) > 1;</div>
+                <div class="tip-box"><strong>WHERE vs HAVING:</strong>
+                    • <code>WHERE</code> filters <strong>individual rows</strong> BEFORE grouping
+                    • <code>HAVING</code> filters <strong>groups</strong> AFTER grouping</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Subqueries</div>
+                <p>A query inside another query. The inner query runs first and its result is used by the outer query.</p>
+
+                <p><strong>Example 1: NOT IN subquery</strong></p>
+                <div class="code-box"><span class="keyword">SELECT</span> name, email <span class="keyword">FROM</span> USER
+<span class="keyword">WHERE</span> user_id <span class="keyword">NOT IN</span> (<span class="keyword">SELECT DISTINCT</span> user_id <span class="keyword">FROM</span> REVIEW);</div>
+                <p>Finds users who have <strong>never</strong> written a review.</p>
+
+                <p><strong>Example 2: MAX subquery</strong></p>
+                <div class="code-box"><span class="keyword">SELECT</span> title, views <span class="keyword">FROM</span> VIDEO
+<span class="keyword">WHERE</span> views = (<span class="keyword">SELECT MAX</span>(views) <span class="keyword">FROM</span> VIDEO);</div>
+                <p>Finds the most-watched video. Inner query finds the maximum views count, outer query finds the video matching that count.</p>
+
+                <p><strong>Example 3: Nested subquery (multi-level)</strong></p>
+                <div class="code-box"><span class="keyword">SELECT DISTINCT</span> U.name <span class="keyword">FROM</span> USER U
+<span class="keyword">JOIN</span> WATCH_HISTORY WH <span class="keyword">ON</span> U.user_id = WH.user_id
+<span class="keyword">WHERE</span> WH.video_id <span class="keyword">IN</span> (
+    <span class="keyword">SELECT</span> V.video_id <span class="keyword">FROM</span> VIDEO V
+    <span class="keyword">JOIN</span> DIRECTOR D <span class="keyword">ON</span> V.director_id = D.director_id
+    <span class="keyword">WHERE</span> D.name = <span class="string">'Christopher Nolan'</span>
+);</div>
+                <p>Finds users who watched Christopher Nolan's movies.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">ORDER BY</div>
+                <p>Sorts results in ascending (<code>ASC</code>, default) or descending (<code>DESC</code>) order.</p>
+                <div class="code-box"><span class="keyword">ORDER BY</span> video_count <span class="keyword">DESC</span>;</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">AS (Alias)</div>
+                <p>Gives a temporary name to a column or table in the output.</p>
+                <div class="code-box"><span class="keyword">SELECT</span> duration_sec / 60 <span class="keyword">AS</span> duration_min <span class="comment">-- column alias</span>
+<span class="keyword">FROM</span> VIDEO V  <span class="comment">-- table alias (V is short for VIDEO)</span></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">DISTINCT</div>
+                <p>Removes duplicate values from results.</p>
+                <div class="code-box"><span class="keyword">SELECT DISTINCT</span> user_id <span class="keyword">FROM</span> REVIEW;</div>
+                <p>Returns each user_id only once, even if they wrote many reviews.</p>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 5: DATA TYPES USED ==================== -->
+        <div class="section" id="datatypes">
+            <div class="section-header">
+                <div class="section-icon cyan">📦</div>
+                <h2 class="section-title">5. Data Types Used</h2>
+            </div>
+
+            <div class="card">
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Data Type</th><th>Description</th><th>Used For</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>INT</code></td><td>Whole number (integer)</td><td>IDs, views, duration_sec, max_screens, rating (in REVIEW)</td></tr>
+                        <tr><td><code>VARCHAR(n)</code></td><td>Variable-length string up to n characters</td><td>name, email, password, title, language, phone</td></tr>
+                        <tr><td><code>TEXT</code></td><td>Long text (up to 65,535 characters)</td><td>description, review_text</td></tr>
+                        <tr><td><code>DATE</code></td><td>Date only (YYYY-MM-DD)</td><td>dob, join_date, upload_date, start_date, end_date</td></tr>
+                        <tr><td><code>DATETIME</code></td><td>Date + Time (YYYY-MM-DD HH:MM:SS)</td><td>watch_date (to track exact time of watching)</td></tr>
+                        <tr><td><code>DECIMAL(p,s)</code></td><td>Exact numeric — p total digits, s after decimal</td><td>price DECIMAL(8,2), rating DECIMAL(3,1)</td></tr>
+                    </tbody>
+                </table>
+                <div class="tip-box"><strong>VARCHAR vs CHAR:</strong> VARCHAR uses only the space needed (variable length), CHAR always uses the full length. We use VARCHAR because names/emails vary in length.</div>
+                <div class="tip-box"><strong>DATE vs DATETIME:</strong> Use DATE when you only need the date (join_date), use DATETIME when exact time matters (watch_date — "watched at 8:00 PM").</div>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 6: NORMALIZATION ==================== -->
+        <div class="section" id="normalization">
+            <div class="section-header">
+                <div class="section-icon red">📐</div>
+                <h2 class="section-title">6. Normalization (1NF → 2NF → 3NF)</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">What is Normalization?</div>
+                <p>Normalization is the process of organizing a database to <strong>reduce data redundancy</strong> (duplicate data) and <strong>improve data integrity</strong>. It involves dividing large tables into smaller ones and linking them using relationships.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">1NF — First Normal Form</div>
+                <p><strong>Rule:</strong> Each column must contain <strong>atomic (indivisible) values</strong>. No repeating groups or arrays.</p>
+                <p><strong>Our project satisfies 1NF because:</strong></p>
+                <ul>
+                    <li>Each cell has a single value (e.g., one genre per row in VIDEO_GENRE, not "Action, Comedy")</li>
+                    <li>All columns have defined data types</li>
+                    <li>Each table has a primary key</li>
+                </ul>
+                <div class="warn-box"><strong>Bad example (violates 1NF):</strong> Storing genres as "Action, Comedy, Drama" in one column of VIDEO table. We avoid this by using a separate VIDEO_GENRE junction table.</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">2NF — Second Normal Form</div>
+                <p><strong>Rule:</strong> Must be in 1NF + <strong>no partial dependencies</strong> (every non-key column must depend on the <strong>entire</strong> primary key, not just part of it).</p>
+                <p><strong>Our project satisfies 2NF because:</strong></p>
+                <ul>
+                    <li>In VIDEO_CAST (PK: video_id + actor_id), the role_name depends on the combination of both — not just one. ✅</li>
+                    <li>If we had stored actor's nationality in VIDEO_CAST, that would violate 2NF because nationality depends only on actor_id (partial dependency). But we keep it in the ACTOR table. ✅</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-title">3NF — Third Normal Form</div>
+                <p><strong>Rule:</strong> Must be in 2NF + <strong>no transitive dependencies</strong> (non-key columns must depend <strong>only on the PK</strong>, not on other non-key columns).</p>
+                <p><strong>Our project satisfies 3NF because:</strong></p>
+                <ul>
+                    <li>Director information is in a separate DIRECTOR table. If we had stored director_name directly in VIDEO, then director_nationality would depend on director_name (transitive: video_id → director_name → director_nationality). ✅</li>
+                    <li>Subscription plan details (price, quality) are in SUBSCRIPTION_PLAN, not in USER. ✅</li>
+                    <li>Genre names are in GENRE table, not repeated in VIDEO. ✅</li>
+                </ul>
+                <div class="tip-box"><strong>Viva Tip:</strong> "Our schema is in 3NF because every non-key attribute depends on the key, the whole key, and nothing but the key — so help me Codd." (Famous mnemonic by Bill Kent)</div>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 7: ER DIAGRAM CONCEPTS ==================== -->
+        <div class="section" id="er-diagram">
+            <div class="section-header">
+                <div class="section-icon pink">🔷</div>
+                <h2 class="section-title">7. ER Diagram Concepts</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">What is an ER Diagram?</div>
+                <p><strong>Entity-Relationship Diagram</strong> — A visual representation of the database structure showing entities (tables), their attributes (columns), and relationships between them.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">ER Diagram Components</div>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Symbol</th><th>Shape</th><th>Represents</th><th>Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Entity</td><td>Rectangle</td><td>A table / real-world object</td><td>USER, VIDEO, DIRECTOR</td></tr>
+                        <tr><td>Attribute</td><td>Oval / Ellipse</td><td>A column / property of an entity</td><td>name, email, title</td></tr>
+                        <tr><td>Primary Key Attribute</td><td>Underlined Oval</td><td>The PK column</td><td><u>user_id</u>, <u>video_id</u></td></tr>
+                        <tr><td>Relationship</td><td>Diamond</td><td>How entities are connected</td><td>"directs" between DIRECTOR and VIDEO</td></tr>
+                        <tr><td>Weak Entity</td><td>Double Rectangle</td><td>Entity that depends on another entity</td><td>Not used in our project</td></tr>
+                        <tr><td>1:M / M:N Lines</td><td>Lines with crow's feet / numbers</td><td>Cardinality of relationship</td><td>1 Director → M Videos</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Relationships in Our ER Diagram</div>
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Relationship</th><th>Type</th><th>Explanation</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>DIRECTOR → VIDEO</td><td>1:M</td><td>One director can direct many videos</td></tr>
+                        <tr><td>USER → USER_SUBSCRIPTION</td><td>1:M</td><td>One user can have many subscriptions over time</td></tr>
+                        <tr><td>SUBSCRIPTION_PLAN → USER_SUBSCRIPTION</td><td>1:M</td><td>One plan can be subscribed by many users</td></tr>
+                        <tr><td>USER → WATCH_HISTORY</td><td>1:M</td><td>One user can watch many videos</td></tr>
+                        <tr><td>VIDEO → WATCH_HISTORY</td><td>1:M</td><td>One video can be watched by many users</td></tr>
+                        <tr><td>USER → REVIEW</td><td>1:M</td><td>One user can write many reviews</td></tr>
+                        <tr><td>VIDEO → REVIEW</td><td>1:M</td><td>One video can have many reviews</td></tr>
+                        <tr><td>VIDEO ↔ GENRE</td><td>M:N</td><td>Via VIDEO_GENRE junction table</td></tr>
+                        <tr><td>VIDEO ↔ ACTOR</td><td>M:N</td><td>Via VIDEO_CAST junction table</td></tr>
+                        <tr><td>USER ↔ VIDEO (watchlist)</td><td>M:N</td><td>Via WATCHLIST junction table</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 8: QUERY-BY-QUERY EXPLANATION ==================== -->
+        <div class="section" id="queries">
+            <div class="section-header">
+                <div class="section-icon blue">⚡</div>
+                <h2 class="section-title">8. All 12 Queries — Detailed Explanation</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q1: List all Premium users</div>
+                <div class="code-box">SELECT user_id, name, email FROM USER WHERE account_type = 'Premium';</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">SELECT</span> <span class="tag tag-green">WHERE</span> <span class="tag tag-orange">String comparison</span></p>
+                <p><strong>What it does:</strong> Filters the USER table to return only rows where account_type equals 'Premium'.</p>
+                <p><strong>Expected result:</strong> Ayush Rai and Sneha Gupta (users 1 and 4)</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q2: Videos longer than 2 hours</div>
+                <div class="code-box">SELECT title, duration_sec / 60 AS duration_min FROM VIDEO WHERE duration_sec > 7200;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">Arithmetic expression</span> <span class="tag tag-green">Alias (AS)</span> <span class="tag tag-orange">WHERE with comparison</span></p>
+                <p><strong>What it does:</strong> Converts seconds to minutes using division, filters videos over 7200 seconds (2 hours).</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q3: All videos with their directors (INNER JOIN)</div>
+                <div class="code-box">SELECT V.title, D.name AS director
+FROM VIDEO V INNER JOIN DIRECTOR D ON V.director_id = D.director_id;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">INNER JOIN</span> <span class="tag tag-green">Table alias</span> <span class="tag tag-orange">ON clause</span></p>
+                <p><strong>What it does:</strong> Combines VIDEO and DIRECTOR tables. For each video, shows its director's name. Only videos with a matching director appear.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q4: User subscription plan details (Multi-table JOIN)</div>
+                <div class="code-box">SELECT U.name, SP.plan_name, SP.price, US.status
+FROM USER U
+JOIN USER_SUBSCRIPTION US ON U.user_id = US.user_id
+JOIN SUBSCRIPTION_PLAN SP ON US.plan_id = SP.plan_id;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">Multi-table JOIN</span> <span class="tag tag-green">Three tables joined</span></p>
+                <p><strong>What it does:</strong> Chains two JOINs — USER → USER_SUBSCRIPTION → SUBSCRIPTION_PLAN — to show complete subscription details for each user.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q5: Actors and their video roles</div>
+                <div class="code-box">SELECT A.name AS actor, V.title AS video, VC.role_name
+FROM VIDEO_CAST VC
+JOIN ACTOR A ON VC.actor_id = A.actor_id
+JOIN VIDEO V ON VC.video_id = V.video_id;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">Junction table JOIN</span> <span class="tag tag-green">M:N relationship query</span></p>
+                <p><strong>What it does:</strong> Traverses the M:N relationship between VIDEO and ACTOR through the junction table VIDEO_CAST.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q6: Videos per genre (COUNT + GROUP BY)</div>
+                <div class="code-box">SELECT G.genre_name, COUNT(*) AS video_count
+FROM GENRE G JOIN VIDEO_GENRE VG ON G.genre_id = VG.genre_id
+GROUP BY G.genre_name ORDER BY video_count DESC;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">COUNT(*)</span> <span class="tag tag-green">GROUP BY</span> <span class="tag tag-orange">ORDER BY DESC</span></p>
+                <p><strong>What it does:</strong> Counts how many videos belong to each genre. Groups by genre name, orders from most to least.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q7: Average rating per video (LEFT JOIN + AVG)</div>
+                <div class="code-box">SELECT V.title, AVG(R.rating) AS avg_rating, COUNT(R.review_id) AS total_reviews
+FROM VIDEO V LEFT JOIN REVIEW R ON V.video_id = R.video_id
+GROUP BY V.video_id, V.title;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">LEFT JOIN</span> <span class="tag tag-green">AVG()</span> <span class="tag tag-orange">COUNT()</span> <span class="tag tag-purple">GROUP BY</span></p>
+                <p><strong>What it does:</strong> Calculates average rating and review count for each video. LEFT JOIN ensures videos with zero reviews still appear (with NULL avg_rating).</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q8: Total watch time per user (SUM)</div>
+                <div class="code-box">SELECT U.name, SUM(WH.watched_duration)/3600.0 AS total_hours
+FROM USER U JOIN WATCH_HISTORY WH ON U.user_id = WH.user_id
+GROUP BY U.user_id, U.name ORDER BY total_hours DESC;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">SUM()</span> <span class="tag tag-green">Arithmetic expression</span> <span class="tag tag-orange">GROUP BY</span></p>
+                <p><strong>What it does:</strong> Sums all watched durations for each user and converts from seconds to hours by dividing by 3600.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q9: Users who never wrote a review (Subquery + NOT IN)</div>
+                <div class="code-box">SELECT name, email FROM USER
+WHERE user_id NOT IN (SELECT DISTINCT user_id FROM REVIEW);</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">Subquery</span> <span class="tag tag-green">NOT IN</span> <span class="tag tag-orange">DISTINCT</span></p>
+                <p><strong>What it does:</strong> Inner query gets all user IDs who have at least one review. Outer query returns users whose ID is NOT in that list.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q10: Most-watched video (Subquery + MAX)</div>
+                <div class="code-box">SELECT title, views FROM VIDEO WHERE views = (SELECT MAX(views) FROM VIDEO);</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">Subquery</span> <span class="tag tag-green">MAX()</span></p>
+                <p><strong>What it does:</strong> Inner query finds the highest view count. Outer query finds the video with that exact view count.</p>
+                <p><strong>Expected result:</strong> "3 Idiots" with 1,200,000 views.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q11: Users who watched Christopher Nolan's movies (Nested Subquery)</div>
+                <div class="code-box">SELECT DISTINCT U.name FROM USER U
+JOIN WATCH_HISTORY WH ON U.user_id = WH.user_id
+WHERE WH.video_id IN (
+    SELECT V.video_id FROM VIDEO V
+    JOIN DIRECTOR D ON V.director_id = D.director_id
+    WHERE D.name = 'Christopher Nolan'
+);</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">Nested Subquery</span> <span class="tag tag-green">JOIN inside subquery</span> <span class="tag tag-orange">IN operator</span> <span class="tag tag-purple">DISTINCT</span></p>
+                <p><strong>What it does:</strong> Step 1: Inner query finds all video_ids directed by Christopher Nolan. Step 2: Outer query finds users who watched those videos.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Q12: Genres with more than 1 video (HAVING)</div>
+                <div class="code-box">SELECT G.genre_name, COUNT(*) AS cnt
+FROM GENRE G JOIN VIDEO_GENRE VG ON G.genre_id = VG.genre_id
+GROUP BY G.genre_name HAVING COUNT(*) > 1;</div>
+                <p><strong>Concepts:</strong> <span class="tag tag-blue">GROUP BY</span> <span class="tag tag-green">HAVING</span> <span class="tag tag-orange">COUNT(*)</span></p>
+                <p><strong>What it does:</strong> First groups videos by genre and counts them, then HAVING filters out genres with only 1 video. Only genres with 2+ videos are shown.</p>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 9: TECHNOLOGIES USED ==================== -->
+        <div class="section" id="technologies">
+            <div class="section-header">
+                <div class="section-icon cyan">🛠️</div>
+                <h2 class="section-title">9. Technologies & Tools Used</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">MySQL</div>
+                <ul>
+                    <li>Open-source Relational Database Management System (RDBMS)</li>
+                    <li>Maintained by <strong>Oracle Corporation</strong></li>
+                    <li>Uses SQL as its query language</li>
+                    <li>Supports ACID properties (Atomicity, Consistency, Isolation, Durability)</li>
+                    <li>Most popular open-source database in the world</li>
+                    <li>Used by: Facebook, Twitter, YouTube, Netflix</li>
+                    <li><strong>In our project:</strong> We used MySQL to create the database, define tables, insert data, and run queries</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-title">MySQL Workbench</div>
+                <ul>
+                    <li>Official visual GUI tool for MySQL (by Oracle)</li>
+                    <li>Provides visual database design (ER diagrams)</li>
+                    <li>Interactive SQL editor for writing and executing queries</li>
+                    <li>Schema management and data modeling</li>
+                    <li><strong>In our project:</strong> Used for designing the ER diagram and running SQL commands interactively</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-title">SQL (Structured Query Language)</div>
+                <ul>
+                    <li>Standard language for relational database interaction</li>
+                    <li>Declarative language — you tell the database <em>what</em> you want, not <em>how</em> to get it</li>
+                    <li>Sublanguages used: DDL (CREATE), DML (INSERT), DQL (SELECT)</li>
+                    <li>ISO/IEC 9075 standard, supported by all RDBMS</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION 10: LIKELY VIVA QUESTIONS ==================== -->
+        <div class="section" id="viva-qa">
+            <div class="section-header">
+                <div class="section-icon orange">🎯</div>
+                <h2 class="section-title">10. Likely Viva Questions & Answers</h2>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">Click on any question to expand and see the answer.</p>
+
+            <!-- General Project Questions -->
+            <h3 style="color: var(--accent-blue); margin: 20px 0 12px; font-size: 1.1rem;">📋 General Project Questions</h3>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is your project about?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"Our project is a relational database for a Video Streaming Platform, similar to Netflix or YouTube. It manages users, subscription plans, video content, directors, actors, genres, watch history, reviews, and watchlists. The database has 12 interrelated tables and is normalized to 3NF. We used MySQL as the RDBMS and MySQL Workbench for ER diagram design."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>How many tables does your database have? Name them.</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"12 tables: USER, SUBSCRIPTION_PLAN, USER_SUBSCRIPTION, DIRECTOR, VIDEO, GENRE, VIDEO_GENRE, ACTOR, VIDEO_CAST, WATCH_HISTORY, REVIEW, and WATCHLIST."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>Which RDBMS did you use and why?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"We used MySQL because it is open-source, widely used in the industry, has excellent documentation, supports all standard SQL features, and is ideal for learning DBMS concepts. It is also used by major companies like Netflix, Facebook, and YouTube."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the real-world application of your project?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"This database can be used as the backend for OTT platforms, e-learning video platforms, media management systems, and corporate video libraries. The tables for users, subscriptions, and content management are common to all these applications."</p>
+                </div>
+            </div>
+
+            <!-- Key Concepts -->
+            <h3 style="color: var(--accent-purple); margin: 28px 0 12px; font-size: 1.1rem;">🔑 Key Concepts</h3>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is a Primary Key?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"A Primary Key is a column (or set of columns) that uniquely identifies each row in a table. It must be NOT NULL and UNIQUE. For example, user_id in the USER table uniquely identifies each user."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is a Foreign Key?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"A Foreign Key is a column in one table that references the Primary Key of another table. It establishes a relationship between two tables and maintains referential integrity. For example, director_id in VIDEO references director_id in DIRECTOR — ensuring every video references an existing director."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is a Composite Key? Give an example from your project.</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"A Composite Key is a Primary Key made up of two or more columns. In our project, VIDEO_GENRE has a composite key (video_id, genre_id). Neither column alone is unique — many videos can share a genre, and one video can have many genres — but the combination is unique. Similarly VIDEO_CAST and WATCHLIST use composite keys."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is referential integrity?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"Referential integrity ensures that a foreign key value always references a valid, existing row in the parent table. For example, if we try to insert a review for user_id = 99 but no user with ID 99 exists, MySQL will throw an error and refuse the insertion."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What does ON DELETE CASCADE do?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"ON DELETE CASCADE means when a parent row is deleted, all related child rows are automatically deleted too. For example, if we delete a user from the USER table, all their watch history, reviews, subscriptions, and watchlist entries are automatically deleted. This prevents orphan records."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is ON DELETE SET NULL? Where did you use it?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"ON DELETE SET NULL sets the foreign key to NULL when the referenced row is deleted (instead of deleting the child row). We used it for director_id in the VIDEO table — if a director is deleted, the video still exists but its director_id becomes NULL. This makes sense because deleting a director shouldn't delete their movies."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the CHECK constraint? Where did you use it?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"The CHECK constraint validates data against a condition before allowing insertion. We used it in the REVIEW table: <code>rating INT CHECK (rating BETWEEN 1 AND 5)</code>. This ensures no one can give a rating of 0 or 6 — only values 1 through 5 are accepted."</p>
+                </div>
+            </div>
+
+            <!-- Normalization -->
+            <h3 style="color: var(--accent-green); margin: 28px 0 12px; font-size: 1.1rem;">📐 Normalization</h3>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is normalization? Why is it important?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"Normalization is the process of organizing database tables to reduce data redundancy and improve data integrity. It helps avoid anomalies (insertion, update, and deletion anomalies). We normalize by decomposing larger tables into smaller, well-structured tables and linking them with foreign keys."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>Explain 1NF, 2NF, and 3NF with examples from your project.</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>1NF:</strong> Every column has atomic values. We don't store multiple genres in one column — we use a separate VIDEO_GENRE table.</p>
+                    <p><strong>2NF:</strong> No partial dependencies. In VIDEO_CAST (PK: video_id + actor_id), role_name depends on both columns together, not just one.</p>
+                    <p><strong>3NF:</strong> No transitive dependencies. Director info (name, nationality) is in a separate DIRECTOR table, not in VIDEO. Otherwise video_id → director_name → director_nationality would be a transitive dependency.</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What are anomalies? What types exist?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>Insertion Anomaly:</strong> Cannot insert data without other unrelated data. E.g., can't add a genre without assigning it to a video (if genres were stored in VIDEO table).</p>
+                    <p><strong>Update Anomaly:</strong> Updating redundant data in multiple places. E.g., changing a director's nationality in every video row they directed.</p>
+                    <p><strong>Deletion Anomaly:</strong> Deleting a row accidentally removes useful data. E.g., deleting the last video of a director would lose the director's info (if stored in VIDEO).</p>
+                    <p>Our normalized design avoids all three.</p>
+                </div>
+            </div>
+
+            <!-- JOINs -->
+            <h3 style="color: var(--accent-orange); margin: 28px 0 12px; font-size: 1.1rem;">🔗 JOINs & Queries</h3>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the difference between INNER JOIN and LEFT JOIN?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>INNER JOIN:</strong> Returns only rows where there is a match in BOTH tables. If a video has no director, it won't appear.</p>
+                    <p><strong>LEFT JOIN:</strong> Returns ALL rows from the left table and matching rows from the right. If there's no match, NULL fills the right table columns. Example: Q7 uses LEFT JOIN so videos without reviews still show up (with NULL avg_rating).</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the difference between WHERE and HAVING?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>WHERE</strong> filters individual rows BEFORE grouping. <strong>HAVING</strong> filters groups AFTER grouping with GROUP BY.</p>
+                    <p>You cannot use aggregate functions (COUNT, SUM, AVG) in WHERE — you must use HAVING.</p>
+                    <p>Example: <code>HAVING COUNT(*) > 1</code> (in Q12) filters groups that have more than 1 video.</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is a subquery? Types of subqueries you used?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"A subquery is a query inside another query. The inner query executes first and its result is used by the outer query."</p>
+                    <ul>
+                        <li><strong>Scalar subquery:</strong> Returns a single value — Q10: <code>SELECT MAX(views) FROM VIDEO</code></li>
+                        <li><strong>Column subquery with NOT IN:</strong> Returns a list of values — Q9: <code>SELECT DISTINCT user_id FROM REVIEW</code></li>
+                        <li><strong>Nested subquery:</strong> Subquery contains a JOIN — Q11: subquery joins VIDEO and DIRECTOR</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is an aggregate function? Name the ones you used.</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"Aggregate functions perform a calculation on a set of values and return a single value."</p>
+                    <ul>
+                        <li><code>COUNT(*)</code> — counts rows (Q6, Q7, Q12)</li>
+                        <li><code>AVG()</code> — calculates average (Q7 — average rating)</li>
+                        <li><code>SUM()</code> — calculates total (Q8 — total watch time)</li>
+                        <li><code>MAX()</code> — finds maximum (Q10 — most viewed)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is a junction/bridge table? Why is it needed?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"A junction table resolves a Many-to-Many (M:N) relationship between two tables. In RDBMS, we cannot directly represent M:N — so we create a third table with foreign keys to both parent tables."</p>
+                    <p>Examples: VIDEO_GENRE (video ↔ genre), VIDEO_CAST (video ↔ actor), WATCHLIST (user ↔ video).</p>
+                    <p>The junction table typically has a composite primary key made of both foreign keys.</p>
+                </div>
+            </div>
+
+            <!-- Advanced -->
+            <h3 style="color: var(--accent-pink); margin: 28px 0 12px; font-size: 1.1rem;">🚀 Advanced Questions</h3>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What are ACID properties?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>Atomicity:</strong> A transaction is all-or-nothing. Either all operations succeed or none do.</p>
+                    <p><strong>Consistency:</strong> Database moves from one valid state to another. All constraints/rules are satisfied.</p>
+                    <p><strong>Isolation:</strong> Concurrent transactions don't interfere with each other.</p>
+                    <p><strong>Durability:</strong> Once a transaction is committed, it persists even if the system crashes.</p>
+                    <p>MySQL (with InnoDB engine) supports all ACID properties.</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the difference between DELETE, DROP, and TRUNCATE?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <table class="styled-table">
+                        <thead><tr><th>Command</th><th>Type</th><th>What It Does</th><th>Rollback?</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>DELETE</code></td><td>DML</td><td>Deletes specific rows (with WHERE)</td><td>Yes</td></tr>
+                            <tr><td><code>TRUNCATE</code></td><td>DDL</td><td>Removes ALL rows, resets AUTO_INCREMENT</td><td>No</td></tr>
+                            <tr><td><code>DROP</code></td><td>DDL</td><td>Deletes the entire table (structure + data)</td><td>No</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the difference between VARCHAR and CHAR?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>CHAR(n):</strong> Fixed-length. Always stores exactly n characters (pads with spaces). Faster for fixed-length data.</p>
+                    <p><strong>VARCHAR(n):</strong> Variable-length. Stores up to n characters, uses only the space needed. Better for variable-length data like names, emails.</p>
+                    <p>"We used VARCHAR because names, emails, and titles vary in length — using CHAR would waste storage space."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is AUTO_INCREMENT?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"AUTO_INCREMENT automatically generates a unique integer value for a column each time a new row is inserted. It starts from 1 and increments by 1. We use it for all primary key columns (user_id, video_id, etc.) so we don't need to manually specify IDs."</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What are the future enhancements you would add?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <ul>
+                        <li><strong>Recommendation Engine:</strong> Table for user preferences + collaborative filtering for video suggestions</li>
+                        <li><strong>Payment Integration:</strong> PAYMENT table for invoice tracking and transaction history</li>
+                        <li><strong>Series & Episodes:</strong> SERIES and EPISODE tables for season-based content</li>
+                        <li><strong>User Profiles:</strong> Multiple profiles per account (like Netflix)</li>
+                        <li><strong>Analytics Dashboard:</strong> Views and stored procedures for content performance</li>
+                        <li><strong>Frontend Integration:</strong> Connect to a web/mobile app using Node.js, Django, or Spring Boot</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is the difference between DDL, DML, and DQL?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>DDL (Data Definition Language):</strong> Defines/modifies the structure of the database. Commands: CREATE, ALTER, DROP, TRUNCATE. We used CREATE TABLE and CREATE DATABASE.</p>
+                    <p><strong>DML (Data Manipulation Language):</strong> Manipulates the data inside tables. Commands: INSERT, UPDATE, DELETE. We used INSERT INTO for sample data.</p>
+                    <p><strong>DQL (Data Query Language):</strong> Retrieves data from the database. Command: SELECT. All 12 of our queries use SELECT.</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is an Entity? What is an Attribute? What is a Relationship?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p><strong>Entity:</strong> A real-world object that can be distinctly identified. In our project: USER, VIDEO, DIRECTOR, ACTOR, GENRE are entities. Each entity becomes a table.</p>
+                    <p><strong>Attribute:</strong> A property/characteristic of an entity. For USER entity: name, email, password, dob are attributes. Each attribute becomes a column.</p>
+                    <p><strong>Relationship:</strong> An association between entities. "directs" is a relationship between DIRECTOR and VIDEO. "watches" is a relationship between USER and VIDEO.</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>What is a candidate key? Give an example.</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"A candidate key is any column (or set of columns) that can uniquely identify a row. A table can have multiple candidate keys, but we choose one as the Primary Key."</p>
+                    <p>Example: In the USER table, both <code>user_id</code> and <code>email</code> are unique — both are candidate keys. We chose user_id as the PK because it's numeric (faster for joins) and auto-incremented.</p>
+                </div>
+            </div>
+
+            <div class="qa" onclick="this.classList.toggle('open')">
+                <div class="qa-question">
+                    <span class="q-icon">Q</span>
+                    <span>How is your project different from a real Netflix database?</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="qa-answer">
+                    <p>"Our project covers the core structure but a real Netflix-level database would also include:"</p>
+                    <ul>
+                        <li>Billions of rows with distributed databases (NoSQL + SQL hybrid)</li>
+                        <li>Content Delivery Network (CDN) management</li>
+                        <li>Machine learning recommendation tables</li>
+                        <li>Payment and billing systems</li>
+                        <li>DRM and licensing tables</li>
+                        <li>Multiple profiles per account</li>
+                        <li>Real-time analytics with data warehousing</li>
+                        <li>Horizontal scaling with sharding</li>
+                    </ul>
+                    <p>"Our project demonstrates the fundamental DBMS concepts at an academic level."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== QUICK REFERENCE CHEAT SHEET ==================== -->
+        <div class="section" id="cheatsheet">
+            <div class="section-header">
+                <div class="section-icon green">📋</div>
+                <h2 class="section-title">11. Quick Reference Cheat Sheet</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-title">SQL Execution Order</div>
+                <p>SQL clauses are executed in this order (NOT the order you write them):</p>
+                <div class="code-box">1. FROM & JOIN   → Picks which tables to use
+2. WHERE         → Filters individual rows
+3. GROUP BY      → Groups rows together
+4. HAVING        → Filters groups
+5. SELECT        → Picks which columns to show
+6. DISTINCT      → Removes duplicates
+7. ORDER BY      → Sorts the results
+8. LIMIT         → Limits number of rows returned</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Key Differences — Quick Reference</div>
+                <table class="styled-table">
+                    <thead><tr><th>Comparison</th><th>Option A</th><th>Option B</th></tr></thead>
+                    <tbody>
+                        <tr><td>Filtering</td><td><code>WHERE</code> → rows, before GROUP</td><td><code>HAVING</code> → groups, after GROUP</td></tr>
+                        <tr><td>Joins</td><td><code>INNER JOIN</code> → only matching</td><td><code>LEFT JOIN</code> → all from left + matching</td></tr>
+                        <tr><td>Strings</td><td><code>CHAR(n)</code> → fixed length</td><td><code>VARCHAR(n)</code> → variable length</td></tr>
+                        <tr><td>Removal</td><td><code>DELETE</code> → rows (DML, rollback)</td><td><code>DROP</code> → entire table (DDL, no rollback)</td></tr>
+                        <tr><td>DELETE options</td><td><code>CASCADE</code> → delete child rows</td><td><code>SET NULL</code> → set FK to NULL</td></tr>
+                        <tr><td>Keys</td><td><code>Primary Key</code> → unique ID</td><td><code>Foreign Key</code> → reference to PK</td></tr>
+                        <tr><td>Date types</td><td><code>DATE</code> → date only</td><td><code>DATETIME</code> → date + time</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div style="text-align: center; padding: 40px 0; border-top: 1px solid var(--border); margin-top: 40px;">
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Best of luck for your viva, Ayush! 🎯</p>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 6px;">Video Streaming Platform — DBMS Project • 4th Semester CSE</p>
+        </div>
+
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+    <script>
+        // Back to top button visibility
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('backToTop');
+            if (window.scrollY > 400) {
+                btn.classList.add('show');
+            } else {
+                btn.classList.remove('show');
+            }
+        });
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
